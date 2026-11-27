@@ -37,3 +37,7 @@ scratch/
 # Legacy v2/v3 Raw Assets (unused by v4.5 Spine runtime)
 raw_assets/autumn_red/
 raw_assets/v3_sheets/
+
+# v5.X AI Raw Assets (large raw sheets kept local only)
+raw_assets/sporty_red/
+tools/spine_baker/assets/build_sporty/part_templates/
