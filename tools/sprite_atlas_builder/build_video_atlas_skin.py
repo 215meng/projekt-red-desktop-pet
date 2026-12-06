@@ -51,7 +51,7 @@ def _find_video(action_id: str) -> Optional[Path]:
 
 
 def _extract_video_frames(video_path: Path, target_fps: int) -> List[np.ndarray]:
-    """读取视频并按目标 FPS 均匀抽帧，返回 RGB uint8 列表。"""
+    """读取视频并按目标 FPS 原速抽帧，返回 RGB uint8 列表（不强行加速截断）。"""
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise RuntimeError(f"无法打开视频文件: {video_path}")
@@ -68,33 +68,58 @@ def _extract_video_frames(video_path: Path, target_fps: int) -> List[np.ndarray]
     if not raw_frames:
         raise RuntimeError(f"视频为空: {video_path}")
 
-    duration = len(raw_frames) / float(src_fps)
-    out_count = max(4, int(round(duration * target_fps)))
-    # 最多限制单动作 72 帧（约 3.6s @ 20FPS），兼顾内存与流畅
-    out_count = min(out_count, 72)
+    if abs(src_fps - target_fps) < 0.5:
+        return raw_frames[:120]
 
+    duration = len(raw_frames) / float(src_fps)
+    out_count = max(4, min(120, int(round(duration * target_fps))))
     indices = np.linspace(0, len(raw_frames) - 1, out_count)
     return [raw_frames[int(round(i))] for i in indices]
 
 
-def _find_best_loop_end(frames: List[np.ndarray], target_fps: int) -> int:
-    """若循环视频长度超过 2.2s，在 [1.5s, end] 范围内寻找与第 0 帧最接近的无缝闭环切点。"""
+def _find_best_loop_segment(frames: List[np.ndarray], target_fps: int) -> Tuple[int, int]:
+    """
+    若视频首尾天然闭环（L1 差 <= 7.0），保留完整周期 [0, n-1]（去重最后 1 帧）；
+    否则在区间内搜索最佳闭环切点。
+    """
     n = len(frames)
-    min_idx = int(round(target_fps * 1.5))
-    if n <= max(8, int(round(target_fps * 2.2))) or min_idx >= n - 2:
-        return n
+    min_len = int(round(target_fps * 2.0))
+    if n <= min_len + 2:
+        return 0, n
 
-    ref = cv2.resize(cv2.cvtColor(frames[0], cv2.COLOR_RGB2GRAY), (96, 128)).astype(np.float32)
-    best_idx = n
-    best_err = 1e9
-    for i in range(min_idx, n):
-        cur = cv2.resize(cv2.cvtColor(frames[i], cv2.COLOR_RGB2GRAY), (96, 128)).astype(np.float32)
-        err = float(np.mean(np.abs(cur - ref)))
-        if err < best_err:
-            best_err = err
-            best_idx = i
-    # 切在 best_idx（不含），使末帧自然过渡回第 0 帧
-    return max(min_idx, best_idx)
+    grays = [cv2.resize(cv2.cvtColor(fr, cv2.COLOR_RGB2GRAY), (96, 128)).astype(np.float32) for fr in frames]
+    natural_err = float(np.mean(np.abs(grays[0] - grays[-1])))
+    if natural_err <= 7.0:
+        return 0, n - 1
+
+    best_s, best_e, best_err = 0, n, natural_err
+    for s in range(0, n - min_len):
+        for e in range(s + min_len, n):
+            err = float(np.mean(np.abs(grays[s] - grays[e])))
+            if err < best_err:
+                best_err = err
+                best_s, best_e = s, e
+    return best_s, best_e
+
+
+def _apply_loop_seam_blend(frames: List[Image.Image], blend_len: int = 2) -> List[Image.Image]:
+    """对循环动作最后 blend_len 帧做极轻柔收口；若首尾原本已极度吻合则跳过保持原画锐利。"""
+    n = len(frames)
+    if n < blend_len * 4:
+        return frames
+    head_arr = np.array(frames[0], dtype=np.float32)
+    tail_arr = np.array(frames[-1], dtype=np.float32)
+    if float(np.mean(np.abs(head_arr - tail_arr))) <= 2.2:
+        return frames
+    out = [f.copy() for f in frames]
+    for k in range(blend_len):
+        idx = n - blend_len + k
+        p = (k + 1) / float(blend_len + 1)
+        w = 0.5 * (1.0 - math.cos(math.pi * p)) * 0.55
+        cur = np.array(out[idx], dtype=np.float32)
+        blended = np.clip(cur * (1.0 - w) + head_arr * w, 0, 255).astype(np.uint8)
+        out[idx] = Image.fromarray(blended, mode="RGBA")
+    return out
 
 
 def _key_green_frame(rgb: np.ndarray) -> Image.Image:
@@ -128,7 +153,7 @@ def _key_green_frame(rgb: np.ndarray) -> Image.Image:
     inner_clean = np.zeros_like(strong_inner)
     n_in, in_lbl, in_stats, _ = cv2.connectedComponentsWithStats(strong_inner, connectivity=8)
     for lbl in range(1, n_in):
-        if int(in_stats[lbl, cv2.CC_STAT_AREA]) >= 25:
+        if int(in_stats[lbl, cv2.CC_STAT_AREA]) >= 6:
             inner_clean[in_lbl == lbl] = 1
 
     fg_mask = (~((bg_mask > 0) | (inner_clean > 0))).astype(np.uint8) * 255
@@ -165,20 +190,19 @@ def _key_green_frame(rgb: np.ndarray) -> Image.Image:
     alpha_u8[alpha_u8 < 18] = 0
 
     rgba = Image.fromarray(np.dstack([out_rgb, alpha_u8]), mode="RGBA")
-    bbox = rgba.getbbox()
-    return rgba.crop(bbox) if bbox else rgba
+    return rgba
 
 
-def _upper_centroid_x(rgba: Image.Image) -> float:
-    """计算头部+躯干（高度 15%~78%）加权质心 X，避免尾巴大幅摇摆引起人物横向晃动。"""
+def _stable_anchor_x(rgba: Image.Image, bbox: Tuple[int, int, int, int]) -> float:
+    """用角色底部 18% 双脚区域（不受甩尾影响）计算稳定水平锚点 X。"""
+    l, t, r, b = bbox
     alpha = np.array(rgba.getchannel("A"), dtype=np.float32)
-    h, w = alpha.shape
-    y0, y1 = int(h * 0.15), max(int(h * 0.15) + 1, int(h * 0.78))
-    sub = alpha[y0:y1, :]
+    y0 = max(t, b - max(10, int((b - t) * 0.18)))
+    sub = alpha[y0:b, l:r]
     tot = float(np.sum(sub))
     if tot <= 1e-3:
-        return w / 2.0
-    xs = np.arange(w, dtype=np.float32)[None, :]
+        return (l + r) / 2.0
+    xs = np.arange(l, r, dtype=np.float32)[None, :]
     return float(np.sum(sub * xs) / tot)
 
 
@@ -188,59 +212,68 @@ def _normalize_actions(
     target_height: int = 294,
     ground_line_y: int = 427,
 ) -> Dict[str, List[Image.Image]]:
+    """
+    固定机位全局恒定坐标映射：
+    整段动作共用唯一一套 (scale, offset_x, offset_y)，绝不逐帧裁切平移，
+    彻底消除甩尾或眨眼引发的人物左右/上下抽搐。
+    """
     cw, ch = canvas_size
     margin_x = 12
     margin_top = 12
     max_w = cw - 2 * margin_x
     max_h = ground_line_y - margin_top
 
-    # 以 idle 中位高度为全局唯一尺标
-    idle_hs = [f.height for f in raw_actions["idle"] if f.height > 0]
-    ref_h = float(np.median(idle_hs)) if idle_hs else float(target_height)
-    global_scale = target_height / ref_h
+    # 以 idle 中位身高作为全局唯一基准高度尺标
+    idle_bboxes = [f.getbbox() for f in raw_actions["idle"] if f.getbbox() is not None]
+    ref_h = float(np.median([b[3] - b[1] for b in idle_bboxes])) if idle_bboxes else float(target_height)
 
     placed: Dict[str, List[Image.Image]] = {}
-    for act_name, crops in raw_actions.items():
-        hs = [f.height for f in crops if f.height > 0]
-        act_med_h = float(np.median(hs)) if hs else ref_h
+    for act_name, full_frames in raw_actions.items():
+        bboxes = [f.getbbox() for f in full_frames]
+        valid = [(f, b) for f, b in zip(full_frames, bboxes) if b is not None]
+        if not valid:
+            placed[act_name] = [Image.new("RGBA", canvas_size, (0, 0, 0, 0)) for _ in full_frames]
+            continue
 
-        # 先计算每帧缩放后图与质心 X，再用 3 帧滑动平滑稳定横向坐标
-        scaled_list: List[Image.Image] = []
-        cxs: List[float] = []
-        for crop in crops:
-            if crop.width == 0 or crop.height == 0:
-                scaled_list.append(Image.new("RGBA", (1, 1), (0, 0, 0, 0)))
-                cxs.append(0.5)
-                continue
-            sc = global_scale
-            # 若视频内某帧身高微偏离本动作中位超过 4%，温和矫正
-            if act_med_h > 0 and abs(crop.height / act_med_h - 1.0) > 0.04:
-                sc = global_scale / (crop.height / act_med_h)
-            nw = max(1, int(round(crop.width * sc)))
-            nh = max(1, int(round(crop.height * sc)))
-            if nw > max_w or nh > max_h:
-                clamp_r = min(max_w / nw, max_h / nh)
-                nw = max(1, int(round(nw * clamp_r)))
-                nh = max(1, int(round(nh * clamp_r)))
-            res = crop.resize((nw, nh), Image.Resampling.LANCZOS)
-            scaled_list.append(res)
-            cxs.append(_upper_centroid_x(res))
+        hs = [b[3] - b[1] for _, b in valid]
+        bs = [b[3] for _, b in valid]
+        med_h = float(np.median(hs))
+        med_b = float(np.median(bs))
+        anchor_cxs = [_stable_anchor_x(f, b) for f, b in valid]
+        med_cx = float(np.median(anchor_cxs))
 
-        # 3 帧滑动平均平滑质心 X
-        smooth_cxs: List[float] = []
-        n = len(cxs)
-        for i in range(n):
-            nbrs = [cxs[(i - 1) % n], cxs[i], cxs[(i + 1) % n]]
-            smooth_cxs.append(float(np.mean(nbrs)))
+        # 联合包围盒（覆盖整段视频所有帧的最大活动范围）
+        u_l = min(b[0] for _, b in valid)
+        u_t = min(b[1] for _, b in valid)
+        u_r = max(b[2] for _, b in valid)
+        u_b = max(b[3] for _, b in valid)
+        uw = max(1, u_r - u_l)
+        uh = max(1, u_b - u_t)
+
+        # 若跨动作视频分辨率不同（如 720p vs 1080p），按本动作中位身高归一化至 target_height=294px
+        scale = target_height / (med_h if abs(med_h - ref_h) / max(1.0, ref_h) > 0.06 else ref_h)
+        # 确保联合大框缩放到 360x480 后全帧四边绝对留白 >= 12px
+        if uw * scale > max_w or uh * scale > max_h:
+            scale = min(scale, max_w / uw, max_h / uh)
+
+        # 计算该动作唯一恒定的画布摆放偏移 (ox, oy)
+        ox = int(round(cw / 2.0 - med_cx * scale))
+        ox = max(margin_x - int(math.floor(u_l * scale)), min(cw - margin_x - int(math.ceil(u_r * scale)), ox))
+        target_bottom = 392 if act_name in ("drag", "fall") else ground_line_y
+        oy = int(round(target_bottom - med_b * scale))
+        oy = max(margin_top - int(math.floor(u_t * scale)), min(ch - 10 - int(math.ceil(u_b * scale)), oy))
+
+        # 使用联合框一次裁出统一视口再缩放贴合，保证零像素相对漂移
+        crop_w = int(round(uw * scale))
+        crop_h = int(round(uh * scale))
+        paste_x = ox + int(round(u_l * scale))
+        paste_y = oy + int(round(u_t * scale))
 
         out_frames: List[Image.Image] = []
-        for idx, res in enumerate(scaled_list):
-            px = int(round(cw / 2.0 - smooth_cxs[idx]))
-            px = max(margin_x, min(cw - margin_x - res.width, px))
-            target_bottom = 392 if act_name in ("drag", "fall") else ground_line_y
-            py = max(margin_top, min(ch - 10 - res.height, target_bottom - res.height))
+        for f in full_frames:
+            sub = f.crop((u_l, u_t, u_r, u_b)).resize((crop_w, crop_h), Image.Resampling.LANCZOS)
             can = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
-            can.paste(res, (px, py), res)
+            can.paste(sub, (paste_x, paste_y), sub)
             out_frames.append(can)
         placed[act_name] = out_frames
 
@@ -315,7 +348,7 @@ def _make_tray_icon(idle_frame: Image.Image, out_path: Path) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Build sporty_red desktop pet skin from I2V green-screen videos")
-    parser.add_argument("--fps", type=int, default=20, help="Target output FPS (6~30, default 20)")
+    parser.add_argument("--fps", type=int, default=24, help="Target output FPS (6~30, default 24)")
     parser.add_argument("--action", type=str, default="", help="Optional single action filter for debugging")
     args = parser.parse_args(argv)
 
@@ -338,8 +371,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[Extract & Key] {act_id} <- {vpath.name}")
         rgb_frames = _extract_video_frames(vpath, fps)
         if ACTION_META[act_id]["loop"]:
-            cut_end = _find_best_loop_end(rgb_frames, fps)
-            rgb_frames = rgb_frames[:cut_end]
+            s_idx, e_idx = _find_best_loop_segment(rgb_frames, fps)
+            rgb_frames = rgb_frames[s_idx:e_idx]
+            print(f"  [Loop Segment] [{s_idx}:{e_idx}] ({len(rgb_frames)} frames)")
         raw_actions[act_id] = [_key_green_frame(fr) for fr in rgb_frames]
 
     print("[Normalize] 全局身高锁死 (294px) 与接地线对齐 (Y=427px)...")
@@ -354,6 +388,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for act_id, frames in placed_actions.items():
         if args.action and act_id != args.action:
             continue
+        if ACTION_META[act_id]["loop"]:
+            frames = _apply_loop_seam_blend(frames, blend_len=2)
         act_dir = frames_root / act_id
         act_dir.mkdir(parents=True, exist_ok=True)
         for idx, fr in enumerate(frames):

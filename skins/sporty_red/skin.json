@@ -1,0 +1,55 @@
+{
+  "name": "sporty_red",
+  "title": "红 · 青春跃动 (潮流运动风)",
+  "author": "215meng",
+  "version": "5.0.0",
+  "description": "5.0 首套全新皮肤：基于高清潮流运动风原画与 I2V 逐帧图集管线构建。",
+  "source_type": "custom",
+  "theme": "campus_street_sport",
+  "native_facing": "right",
+  "fps": 24,
+  "width": 360,
+  "height": 480,
+  "anchor_y": 466,
+  "ground_line_y": 427,
+  "default_scale": 1.0,
+  "actions": {
+    "idle": {
+      "name": "元气待机呼吸",
+      "type": "loop",
+      "loop": true,
+      "speed": 2,
+      "desc": "20 FPS 平滑待机呼吸、眨眼与摇尾",
+      "frames_count": 118,
+      "fps": 24,
+      "duration": 4.917
+    }
+  },
+  "transitions": {},
+  "context_dialogues": {
+    "headpat": [
+      "嗯……刚戴上耳机听歌，就被博士摸头了。",
+      "摸摸头当作今天运动打卡的奖励吗？尾巴在摇了……"
+    ],
+    "dizzy": [
+      "哇、连耳机都要被戳歪了，博士别一直戳啦！"
+    ],
+    "drag": [
+      "哇！卫衣帽子后面被拎起来了——先放红下来！"
+    ],
+    "land": [
+      "新运动鞋的缓震不错，稳稳落地。"
+    ]
+  },
+  "dialogues": [
+    "这套奶白卫衣很轻便，跑起来完全不束缚。",
+    "耳机里正放着轻快的节奏，博士要一起散步吗？",
+    "没有兜帽和面罩，吹风的时候耳朵凉凉的很舒服。",
+    "尾巴今天也很蓬松，随时可以给博士摸摸。",
+    "红的体能状态满分，陪博士熬夜也没问题。"
+  ],
+  "generation_meta": {
+    "pipeline": "i2v_sprite_atlas_v5",
+    "notes": "Hollow-Knight-style sprite atlas extracted from chroma-key I2V clips"
+  }
+}
