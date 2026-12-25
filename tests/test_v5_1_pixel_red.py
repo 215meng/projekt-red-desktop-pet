@@ -28,12 +28,35 @@ from pet.skin import SkinManager
 from pet.window import PetWindow
 
 EXPECTED_ACTIONS = {
+    # Tier-1 (6)
     "idle": 24,
     "walk": 16,
     "drag": 12,
     "fall": 12,
     "land": 10,
     "headpat": 18,
+    # Tier-2 (4)
+    "sit": 24,
+    "sleep": 24,
+    "trans_sit": 12,
+    "trans_sleep": 12,
+    # Tier-3 (7)
+    "cuddle_tail": 24,
+    "sharpen_knife": 20,
+    "dizzy": 14,
+    "alert_scout": 18,
+    "yawn_stretch": 20,
+    "edge_peek": 20,
+    "doze_off": 24,
+}
+
+EXPECTED_TRANSITIONS = {
+    "idle->sit": "trans_sit",
+    "sit->sleep": "trans_sleep",
+    "Relax->Sit": "trans_sit",
+    "Sit->Sleep": "trans_sleep",
+    "fall->land": "land",
+    "drag->fall": "fall",
 }
 
 
@@ -86,6 +109,32 @@ def test_validate_skin_cli_pixel_red():
         check=False,
     )
     assert res.returncode == 0, f"validate_skin failed for pixel_red:\n{res.stdout}\n{res.stderr}"
+    combined = res.stdout + "\n" + res.stderr
+    assert "[WARN]" not in combined, f"validate_skin for pixel_red 存在警告:\n{combined}"
+
+
+def test_pixel_red_transitions_and_dialogues():
+    import json
+
+    manifest_path = pet_root / "skins" / "pixel_red" / "skin.json"
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        meta = json.load(f)
+
+    assert meta.get("version") == "5.2.0"
+    assert len(meta.get("actions", {})) == 17
+
+    transitions = meta.get("transitions", {})
+    for key, target in EXPECTED_TRANSITIONS.items():
+        assert transitions.get(key) == target, (
+            f"transitions[{key!r}] 期望 {target!r}, 实际 {transitions.get(key)!r}"
+        )
+
+    ctx_dialogues = meta.get("context_dialogues", {})
+    for key in ("headpat", "dizzy", "drag", "land"):
+        assert key in ctx_dialogues and len(ctx_dialogues[key]) > 0, (
+            f"context_dialogues 缺少或为空: {key}"
+        )
+    assert len(meta.get("dialogues", [])) >= 10
 
 
 def test_hot_switch_and_cache_cleanup():
@@ -177,13 +226,24 @@ def test_pixel_red_ground_line_alignment():
             f"{action_name} 存在底边未对齐 {ground_y} 的帧: {bottoms}"
         )
 
+    # trans_sit / trans_sleep 首尾底边严格 == 432
+    for action_name in ("trans_sit", "trans_sleep"):
+        pngs = sorted((frames_root / action_name).glob("frame_*.png"))
+        assert len(pngs) == 12
+        first_b = _alpha_bottom(pngs[0])
+        last_b = _alpha_bottom(pngs[-1])
+        assert first_b == ground_y and last_b == ground_y, (
+            f"{action_name} 首尾底边未严格对齐 {ground_y}: 首={first_b}, 末={last_b}"
+        )
+
 
 if __name__ == "__main__":
     test_version_preserved()
     test_pixel_red_manifest_and_assets()
     test_validate_skin_cli_pixel_red()
+    test_pixel_red_transitions_and_dialogues()
     test_hot_switch_and_cache_cleanup()
     test_tier1_graceful_degradation()
     test_default_window_size_ratio()
     test_pixel_red_ground_line_alignment()
-    print("\nALL V5.1 PIXEL_RED TESTS PASSED!")
+    print("\nALL V5.2 PIXEL_RED TESTS PASSED!")

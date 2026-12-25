@@ -2,8 +2,8 @@
   "name": "pixel_red",
   "title": "红 · 像素经典版 (原皮高还原)",
   "author": "Pixel Red Builder",
-  "version": "5.1.0",
-  "description": "明日方舟红原皮高还原像素风程序化皮肤：60x80 逻辑像素 6x 最近邻锐利放大，包含 Tier-1 六项核心动画。",
+  "version": "5.2.0",
+  "description": "明日方舟红原皮高还原像素风程序化皮肤：60x80 逻辑像素 6x 最近邻锐利放大，完整覆盖 Tier-1/2/3 共 17 项动画。",
   "source_type": "pixel_procedural",
   "theme": "classic_pixel",
   "pixel_art": true,
@@ -69,9 +69,112 @@
       "fps": 12,
       "loop": false,
       "desc": "月牙笑眼配双颊像素红晕，轻柔迎合抖耳并高频摇尾"
+    },
+    "sit": {
+      "name": "陪伴静坐",
+      "type": "loop",
+      "duration": 2.0,
+      "frames_count": 24,
+      "fps": 12,
+      "loop": true,
+      "desc": "稳坐地面柔和呼吸、自然眨眼与贴地大狼尾行波轻晃"
+    },
+    "sleep": {
+      "name": "蜷睡小憩",
+      "type": "loop",
+      "duration": 2.0,
+      "frames_count": 24,
+      "fps": 12,
+      "loop": true,
+      "desc": "贴地蜷睡呼吸起伏，大狼尾轻晃与嘴角睡眠气泡同频缩放"
+    },
+    "trans_sit": {
+      "name": "坐下过渡",
+      "type": "transition",
+      "duration": 1.0,
+      "frames_count": 12,
+      "fps": 12,
+      "loop": false,
+      "desc": "由默认站姿平滑缓入缓出坐下，末帧精准对齐 sit[0]"
+    },
+    "trans_sleep": {
+      "name": "入睡过渡",
+      "type": "transition",
+      "duration": 1.0,
+      "frames_count": 12,
+      "fps": 12,
+      "loop": false,
+      "desc": "由坐姿平滑俯身蜷卧至贴地睡姿，末帧精准对齐 sleep[0]"
+    },
+    "cuddle_tail": {
+      "name": "抱尾轻蹭",
+      "type": "loop",
+      "duration": 2.0,
+      "frames_count": 24,
+      "fps": 12,
+      "loop": true,
+      "desc": "坐姿环抱前置蓬松大狼尾，开心笑眼配红晕轻柔蹭尾"
+    },
+    "sharpen_knife": {
+      "name": "磨刀备战",
+      "type": "loop",
+      "duration": 1.667,
+      "frames_count": 20,
+      "fps": 12,
+      "loop": true,
+      "desc": "磨刀石往复打磨短匕首，中段绽放十字像素寒芒"
+    },
+    "dizzy": {
+      "name": "晕眩失神",
+      "type": "once",
+      "duration": 1.167,
+      "frames_count": 14,
+      "fps": 12,
+      "loop": false,
+      "desc": "小退半步微晃防备，叉旋眼配头顶旋转金星后渐稳"
+    },
+    "alert_scout": {
+      "name": "警戒侦察",
+      "type": "once",
+      "duration": 1.5,
+      "frames_count": 18,
+      "fps": 12,
+      "loop": false,
+      "desc": "下伏警戒闪现红感叹号，双耳直竖左右侦察后起身回稳"
+    },
+    "yawn_stretch": {
+      "name": "伸懒腰哈欠",
+      "type": "once",
+      "duration": 1.667,
+      "frames_count": 20,
+      "fps": 12,
+      "loop": false,
+      "desc": "站姿抬臂舒展打哈欠并绽放泪珠，翘尾抖耳后平滑归位"
+    },
+    "edge_peek": {
+      "name": "好奇探头",
+      "type": "once",
+      "duration": 1.667,
+      "frames_count": 20,
+      "fps": 12,
+      "loop": false,
+      "desc": "站姿前倾探头左右好奇张望，尾巴好奇微翘"
+    },
+    "doze_off": {
+      "name": "打盹惊醒",
+      "type": "once",
+      "duration": 2.0,
+      "frames_count": 24,
+      "fps": 12,
+      "loop": false,
+      "desc": "坐姿闭眼吹气泡两次点头打盹，猛地惊醒睁眼抖耳后回稳"
     }
   },
   "transitions": {
+    "idle->sit": "trans_sit",
+    "sit->sleep": "trans_sleep",
+    "Relax->Sit": "trans_sit",
+    "Sit->Sleep": "trans_sleep",
     "fall->land": "land",
     "drag->fall": "fall"
   },
@@ -81,17 +184,24 @@
       "尾巴……别停，红很喜欢。",
       "再摸一下……就一下。"
     ],
+    "dizzy": [
+      "唔……天在转，别晃红了。",
+      "星星……好多星星在绕圈。",
+      "等一下……红需要扶着尾巴站稳。"
+    ],
     "drag": [
       "唔……别拎后领，风衣会皱。",
-      "红自己会走，博士放我下来。"
+      "红自己会走，博士放我下来。",
+      "尾巴垂下来了……快放手啦。"
+    ],
+    "land": [
+      "……安全着陆。",
+      "站稳了，博士放心。",
+      "哒……脚底有点麻，但没事。"
     ],
     "fall": [
       "风好大……尾巴要翘起来了。",
       "高度没关系，红稳得住。"
-    ],
-    "land": [
-      "……安全着陆。",
-      "站稳了，博士放心。"
     ],
     "walk": [
       "巡逻中……附近没有异常气味。",
@@ -100,6 +210,38 @@
     "idle": [
       "红在这里守着博士。",
       "耳朵动了一下……是风声。"
+    ],
+    "sit": [
+      "坐下来休息一会儿……博士也一起吗？",
+      "地板凉凉的，垫着尾巴就暖和了。"
+    ],
+    "sleep": [
+      "呼……Zzz……大尾巴……",
+      "唔……别吵醒红，再睡五分钟。"
+    ],
+    "cuddle_tail": [
+      "呼呼……尾巴毛好软。",
+      "博士要一起蹭蹭红的尾巴吗？"
+    ],
+    "sharpen_knife": [
+      "嚓、嚓……刀刃要保持锋利。",
+      "这是为了保护博士，别怕。"
+    ],
+    "alert_scout": [
+      "！……有动静，红去看看。",
+      "周围已排查完毕，暂无威胁。"
+    ],
+    "yawn_stretch": [
+      "呼啊……伸个懒腰，好舒服。",
+      "眼角冒泪花了……不是困，是打哈欠。"
+    ],
+    "edge_peek": [
+      "……博士，你在看什么呀？",
+      "偷偷瞄一眼……被发现了吗？"
+    ],
+    "doze_off": [
+      "唔……点头……呀！红没睡着！",
+      "刚刚只是在闭眼听风声……"
     ]
   },
   "dialogues": [
@@ -112,6 +254,10 @@
     "博士……累了吗？红给你捏捏肩。",
     "耳朵抖了抖……博士刚才在叫红吗？",
     "夜深了，红在这里陪着你。",
-    "像素也很暖……只要博士在。"
+    "像素也很暖……只要博士在。",
+    "今天也有认真磨刀和巡逻哦。",
+    "如果困了，红可以靠着尾巴陪博士打个盹。",
+    "……红才没有打瞌睡，只是在警戒！",
+    "摸头的话，红的尾巴会自己摇起来。"
   ]
 }
