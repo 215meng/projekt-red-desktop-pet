@@ -8,7 +8,7 @@ import math
 import random
 from typing import Optional
 from PySide6.QtCore import Qt, QTimer, QPoint, QPointF, Signal
-from PySide6.QtGui import QPainter, QCursor, QGuiApplication, QScreen
+from PySide6.QtGui import QPainter, QGuiApplication, QScreen
 from PySide6.QtWidgets import QWidget, QApplication
 
 from pet.skin import SkinManager, PetSkin, SkinAction
@@ -16,15 +16,16 @@ from pet.core import (
     ZeroAllocRenderer,
     SquashAndStretch,
     DampedHarmonicOscillator,
-    GazeTracker,
     FallingPhysics,
     TransitionScheduler,
 )
 from pet.dialogue import SpeechBubble, DialogueManager
-from pet.ui import build_pet_context_menu, PetTrayManager
+from pet.ui import build_pet_context_menu
 
 
 class PetWindow(QWidget):
+    BASE_DISPLAY_RATIO: float = 0.5
+
     skin_changed = Signal(str)
     scale_changed = Signal(float)
     activity_level_changed = Signal(str)
@@ -75,7 +76,6 @@ class PetWindow(QWidget):
         self.squash_stretch = SquashAndStretch(decay=0.85, frequency=14.0)
         self.transition_scheduler = TransitionScheduler()
         self.drag_pendulum = DampedHarmonicOscillator(stiffness=0.18, damping=0.82)
-        self.gaze_tracker = GazeTracker()
 
         # 鼠标拖拽状态
         self.is_dragging: bool = False
@@ -139,7 +139,8 @@ class PetWindow(QWidget):
             anchor_y = getattr(self.current_skin, "anchor_y", None)
             if anchor_y is None:
                 anchor_y = self.current_skin.base_size[1]
-            ground_offset = int(anchor_y * self.scale_factor)
+            effective_scale = self.scale_factor * self.BASE_DISPLAY_RATIO
+            ground_offset = int(anchor_y * effective_scale)
         else:
             ground_offset = self.height()
         return geom.bottom() - ground_offset
@@ -213,7 +214,8 @@ class PetWindow(QWidget):
         self.dialogue_manager.set_skin_context_dialogues(getattr(skin, "context_dialogues", None) or {})
 
         w, h = skin.base_size
-        self.resize(int(w * self.scale_factor), int(h * self.scale_factor))
+        effective_scale = self.scale_factor * self.BASE_DISPLAY_RATIO
+        self.resize(int(w * effective_scale), int(h * effective_scale))
         self.move(self.x(), self.get_ground_y())
         self.play_action("idle", force=True, use_transition=False)
         self.skin_changed.emit(skin.skin_id)
@@ -234,10 +236,11 @@ class PetWindow(QWidget):
         self.dialogues_enabled_changed.emit(self.dialogues_enabled)
 
     def set_scale(self, scale: float):
-        self.scale_factor = max(0.20, min(3.0, scale))
+        self.scale_factor = max(0.50, min(3.0, scale))
         if self.current_skin:
             w, h = self.current_skin.base_size
-            self.resize(int(w * self.scale_factor), int(h * self.scale_factor))
+            effective_scale = self.scale_factor * self.BASE_DISPLAY_RATIO
+            self.resize(int(w * effective_scale), int(h * effective_scale))
             self.move(self.x(), self.get_ground_y())
             self.update()
         self.scale_changed.emit(self.scale_factor)
@@ -430,8 +433,9 @@ class PetWindow(QWidget):
         self.walk_steps_remaining -= 1
 
         # 步数走完且脚步稳稳踏地时回归待机或触发边缘探头
+        half_cycle = max(1, self.current_action.frame_count // 2)
         is_stride_grounded = (
-            self.current_frame_idx % 28 == 0 or
+            self.current_frame_idx % half_cycle == 0 or
             self.current_frame_idx >= self.current_action.frame_count - 1 or
             self.walk_steps_remaining < -15
         )
@@ -659,7 +663,7 @@ class PetWindow(QWidget):
             self.update()
 
     def _physics_step(self):
-        """自由落体下坠动力学：每步同步推进动画，绝不在空中停滞 (支持任意屏幕边界)"""
+        """自由落体下坠动力学 (仅更新物理位移与落地状态，动画帧由 anim_timer 按皮肤 FPS 独立驱动)"""
         screen = self.get_current_screen()
         geom = screen.availableGeometry() if screen else QApplication.primaryScreen().availableGeometry()
         ground_y = self.get_ground_y(screen)
@@ -685,8 +689,6 @@ class PetWindow(QWidget):
                 self.play_action("idle")
         else:
             self.move(new_x, new_y)
-            # 在半空自由下坠期间，主动步进下落动作帧，生动飘飞！
-            self._next_frame()
 
     # ---------------- 对话台词 ----------------
 

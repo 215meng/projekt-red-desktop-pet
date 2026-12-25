@@ -1,6 +1,6 @@
 {
   "name": "sporty_red",
-  "title": "红 · 青春跃动 (潮流运动风)",
+  "title": "红 · 青春跃动 (运动风预览版)",
   "author": "215meng",
   "version": "5.0.0",
   "description": "5.0 首套全新皮肤：基于高清潮流运动风原画与 I2V 逐帧图集管线构建。",
@@ -18,8 +18,7 @@
       "name": "元气待机呼吸",
       "type": "loop",
       "loop": true,
-      "speed": 2,
-      "desc": "20 FPS 平滑待机呼吸、眨眼与摇尾",
+      "desc": "24 FPS 平滑待机呼吸、眨眼与摇尾",
       "frames_count": 118,
       "fps": 24,
       "duration": 4.917

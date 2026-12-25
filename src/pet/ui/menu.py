@@ -1,12 +1,11 @@
 """
 Menu and context actions builder for Desktop Pet.
 Supports rich right-click context menu and system tray menu with
-dynamic action discovery, action lock/persistence, ultra-compact scaling (0.35x ~ 2.0x),
+dynamic action discovery, action lock/persistence, scaling (0.50x ~ 2.0x),
 skin hot-reloading, and click-through control.
 """
 
 from typing import TYPE_CHECKING
-from PySide6.QtCore import QPoint
 from PySide6.QtGui import QActionGroup
 from PySide6.QtWidgets import QMenu, QApplication
 
@@ -15,40 +14,61 @@ if TYPE_CHECKING:
 
 MENU_STYLE = """
 QMenu {
-    background-color: #1e2024;
-    color: #e8eaed;
-    border: 1px solid #343840;
-    border-radius: 8px;
-    padding: 6px;
+    background-color: #181a1f;
+    color: #e6e4e3;
+    border: 1px solid #35272a;
+    border-radius: 10px;
+    padding: 6px 5px;
     font-family: 'Microsoft YaHei UI', 'Microsoft YaHei';
     font-size: 13px;
 }
 QMenu::item {
-    padding: 6px 26px 6px 14px;
-    border-radius: 4px;
-    margin: 1px 2px;
+    padding: 6px 28px 6px 14px;
+    border-radius: 6px;
+    margin: 2px 3px;
+    border: 1px solid transparent;
 }
 QMenu::item:selected {
-    background-color: #2f333c;
-    color: #ffffff;
+    background-color: rgba(178, 44, 52, 0.28);
+    border: 1px solid rgba(214, 68, 76, 0.55);
+    color: #fff6f6;
 }
 QMenu::item:disabled {
-    color: #70757e;
+    color: #6b6e76;
 }
 QMenu::separator {
     height: 1px;
-    background: #2e323a;
-    margin: 5px 10px;
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 rgba(178, 44, 52, 0.08),
+        stop: 0.5 rgba(178, 44, 52, 0.45),
+        stop: 1 rgba(178, 44, 52, 0.08)
+    );
+    margin: 6px 12px;
 }
 QMenu::right-arrow {
-    margin: 2px 6px 2px 0px;
+    margin: 2px 8px 2px 0px;
 }
 QMenu::indicator {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     margin-left: 6px;
+    border-radius: 4px;
+    border: 1px solid #4d4548;
+    background-color: #22242a;
+}
+QMenu::indicator:checked {
+    background-color: #b8323a;
+    border: 1px solid #e0525a;
+}
+QMenu::indicator:exclusive:checked {
+    border-radius: 7px;
+    background-color: #c43840;
+    border: 2px solid #f0767d;
 }
 """
+
+HIDDEN_INTERNAL_ACTIONS = {"trans_sit", "trans_sleep", "drag", "fall", "land"}
 
 ACTION_LABEL_MAP = {
     "idle": "待机",
@@ -96,9 +116,7 @@ def _add_scale_submenu(menu: QMenu, window: "PetWindow"):
     scale_menu = menu.addMenu("缩放大小")
     scale_group = QActionGroup(window)
     scales = [
-        ("35%", 0.35),
         ("50%", 0.50),
-        ("65%", 0.65),
         ("75%", 0.75),
         ("100%（默认）", 1.00),
         ("125%", 1.25),
@@ -157,10 +175,10 @@ def _add_action_submenu(menu: QMenu, window: "PetWindow"):
         
         sorted_keys = []
         for p in priority_order:
-            if p in actions_dict and p not in sorted_keys:
+            if p in actions_dict and p not in HIDDEN_INTERNAL_ACTIONS and p not in sorted_keys:
                 sorted_keys.append(p)
         for k in sorted(actions_dict.keys()):
-            if k not in sorted_keys:
+            if k not in HIDDEN_INTERNAL_ACTIONS and k not in sorted_keys:
                 sorted_keys.append(k)
 
         for act_name in sorted_keys:
@@ -184,9 +202,9 @@ def _add_action_submenu(menu: QMenu, window: "PetWindow"):
 
 
 def _add_screen_submenu(menu: QMenu, window: "PetWindow"):
-    """动态多显示器切换子菜单 (支持任意主副显示器一键传送与感知)"""
+    """动态多显示器切换子菜单 (仅在多显示器环境下展示，支持一键传送与感知)"""
     screens = QApplication.screens()
-    if not screens:
+    if len(screens) <= 1:
         return None
 
     screen_menu = menu.addMenu("显示器切换")
@@ -239,11 +257,7 @@ def build_pet_context_menu(window: "PetWindow") -> QMenu:
     dialogue_act.setChecked(window.dialogues_enabled)
     dialogue_act.triggered.connect(lambda checked=False: window.set_dialogues_enabled(checked))
 
-    # 7. 摸摸红崽
-    say_act = menu.addAction("摸摸红崽")
-    say_act.triggered.connect(window.say_random_dialogue)
-
-    # 8. 重置位置
+    # 7. 重置位置
     reset_act = menu.addAction("重置位置")
     reset_act.triggered.connect(window.reset_position)
 
