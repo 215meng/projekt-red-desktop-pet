@@ -1,0 +1,117 @@
+{
+  "name": "pixel_red",
+  "title": "红 · 像素经典版 (原皮高还原)",
+  "author": "Pixel Red Builder",
+  "version": "5.1.0",
+  "description": "明日方舟红原皮高还原像素风程序化皮肤：60x80 逻辑像素 6x 最近邻锐利放大，包含 Tier-1 六项核心动画。",
+  "source_type": "pixel_procedural",
+  "theme": "classic_pixel",
+  "pixel_art": true,
+  "native_facing": "right",
+  "fps": 12,
+  "width": 360,
+  "height": 480,
+  "anchor_y": 466,
+  "ground_line_y": 432,
+  "default_scale": 1.0,
+  "actions": {
+    "idle": {
+      "name": "待机呼吸",
+      "type": "loop",
+      "duration": 2.0,
+      "frames_count": 24,
+      "fps": 12,
+      "loop": true,
+      "desc": "柔和呼吸起伏、自然眨眼、狼耳轻抖与四节大狼尾正弦波浪摇摆"
+    },
+    "walk": {
+      "name": "循环漫步",
+      "type": "loop",
+      "duration": 1.333,
+      "frames_count": 16,
+      "fps": 12,
+      "loop": true,
+      "speed": 3,
+      "desc": "四拍闭环轻快步态，重心柔和起伏、风衣飘带微扬、狼尾惯性跟随"
+    },
+    "drag": {
+      "name": "提溜悬空",
+      "type": "loop",
+      "duration": 1.0,
+      "frames_count": 12,
+      "fps": 12,
+      "loop": true,
+      "desc": "后颈提溜悬空，双耳与大尾自然垂摆，双脚半空轻蹬"
+    },
+    "fall": {
+      "name": "半空飘落",
+      "type": "loop",
+      "duration": 1.0,
+      "frames_count": 12,
+      "fps": 12,
+      "loop": true,
+      "desc": "半空自由落体，双臂微张平衡，风衣与尾巴受气流上扬"
+    },
+    "land": {
+      "name": "触地缓冲",
+      "type": "once",
+      "duration": 0.833,
+      "frames_count": 10,
+      "fps": 12,
+      "loop": false,
+      "desc": "承接落体屈膝受力缓冲，末帧无缝对齐默认站姿接地线"
+    },
+    "headpat": {
+      "name": "摸头反应",
+      "type": "once",
+      "duration": 1.5,
+      "frames_count": 18,
+      "fps": 12,
+      "loop": false,
+      "desc": "月牙笑眼配双颊像素红晕，轻柔迎合抖耳并高频摇尾"
+    }
+  },
+  "transitions": {
+    "fall->land": "land",
+    "drag->fall": "fall"
+  },
+  "context_dialogues": {
+    "headpat": [
+      "……嗯，博士的手很暖和。",
+      "尾巴……别停，红很喜欢。",
+      "再摸一下……就一下。"
+    ],
+    "drag": [
+      "唔……别拎后领，风衣会皱。",
+      "红自己会走，博士放我下来。"
+    ],
+    "fall": [
+      "风好大……尾巴要翘起来了。",
+      "高度没关系，红稳得住。"
+    ],
+    "land": [
+      "……安全着陆。",
+      "站稳了，博士放心。"
+    ],
+    "walk": [
+      "巡逻中……附近没有异常气味。",
+      "脚步放轻，别被发现。"
+    ],
+    "idle": [
+      "红在这里守着博士。",
+      "耳朵动了一下……是风声。"
+    ]
+  },
+  "dialogues": [
+    "红的尾巴……给博士摸摸。",
+    "红会一直在这里，守着博士。",
+    "狼的气味……红抓到你了。",
+    "红很听话的，不会咬人。",
+    "呼呼……大尾巴很暖和。",
+    "红的小刀很锋利，不会弄伤博士的。",
+    "博士……累了吗？红给你捏捏肩。",
+    "耳朵抖了抖……博士刚才在叫红吗？",
+    "夜深了，红在这里陪着你。",
+    "像素也很暖……只要博士在。"
+  ]
+}
