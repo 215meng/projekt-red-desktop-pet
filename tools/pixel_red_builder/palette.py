@@ -73,6 +73,25 @@ BOOT_LACE: RGBA = (158, 44, 58, 255)       # #9E2C3A 靴面深红绑带
 STRAP_TAN: RGBA = (176, 120, 62, 255)      # #B0783E 袖口战术包/扣带棕金
 STRAP_DARK: RGBA = (114, 74, 38, 255)      # #724A26 扣带暗部
 
+# 睡眠气泡特效
+BUBBLE_FILL: RGBA = (176, 224, 248, 255)      # #B0E0F8 柔和浅蓝气泡底色
+BUBBLE_EDGE: RGBA = (92, 148, 198, 255)       # #5C94C6 气泡外缘蓝
+BUBBLE_HIGHLIGHT: RGBA = (242, 250, 255, 255) # #F2FAFF 气泡晶莹高光
+
+# 匕首与磨刀石
+BLADE_DARK: RGBA = (98, 108, 122, 255)        # #626C7A 刀背冷钢暗灰
+BLADE_MID: RGBA = (164, 174, 188, 255)        # #A4AEBC 刀身中银钢
+BLADE_LIGHT: RGBA = (224, 232, 240, 255)      # #E0E8F0 刀刃亮银钢
+GLINT_WHITE: RGBA = (252, 254, 255, 255)      # #FCFEFF 寒芒纯白闪光
+STONE_DARK: RGBA = (78, 76, 82, 255)          # #4E4C52 磨刀石暗面
+STONE_MID: RGBA = (122, 118, 124, 255)        # #7A767C 磨刀石主灰
+
+# 晕眩金星、警惕感叹号与哈欠泪珠
+STAR_GOLD: RGBA = (244, 198, 66, 255)         # #F4C642 金黄小星
+STAR_LIGHT: RGBA = (255, 246, 178, 255)       # #FFF6B2 金星高光
+ALERT_RED: RGBA = (232, 46, 58, 255)          # #E82E3A 醒目深红感叹号
+TEAR_BLUE: RGBA = (152, 214, 250, 255)        # #98D6FA 眼角浅蓝晶莹泪珠
+
 # 统一色板字典（供外部工具或动画器按名取色）
 PALETTE: Dict[str, RGBA] = {
     "transparent": TRANSPARENT,
@@ -116,4 +135,17 @@ PALETTE: Dict[str, RGBA] = {
     "boot_lace": BOOT_LACE,
     "strap_tan": STRAP_TAN,
     "strap_dark": STRAP_DARK,
+    "bubble_fill": BUBBLE_FILL,
+    "bubble_edge": BUBBLE_EDGE,
+    "bubble_highlight": BUBBLE_HIGHLIGHT,
+    "blade_dark": BLADE_DARK,
+    "blade_mid": BLADE_MID,
+    "blade_light": BLADE_LIGHT,
+    "glint_white": GLINT_WHITE,
+    "stone_dark": STONE_DARK,
+    "stone_mid": STONE_MID,
+    "star_gold": STAR_GOLD,
+    "star_light": STAR_LIGHT,
+    "alert_red": ALERT_RED,
+    "tear_blue": TEAR_BLUE,
 }
