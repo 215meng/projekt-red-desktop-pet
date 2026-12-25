@@ -54,7 +54,7 @@ def test_modular_clean_architecture():
     # UI 界面层
     import pet.ui as ui
     assert hasattr(ui, "build_pet_context_menu"), "缺少 build_pet_context_menu"
-    assert hasattr(ui, "PetTrayManager"), "缺少 PetTrayManager"
+    assert not hasattr(ui, "PetTrayManager"), "废弃空壳 PetTrayManager 应已移除"
     print("✅ pet.ui 界面系统模块完整")
 
     # 验证 PetWindow 构造不重复创建托盘 (杜绝双托盘图标)

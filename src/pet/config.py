@@ -8,13 +8,10 @@ from pathlib import Path
 from typing import Any, Dict
 
 DEFAULT_CONFIG: Dict[str, Any] = {
-    "current_skin": "spine_red",
+    "current_skin": "pixel_red",
     "scale": 1.0,
     "dialogues_enabled": True,
-    "companion_mode": {
-        "activity_level": "quiet",   # "quiet", "gentle", "active"
-        "dialogue_frequency": "rare"  # "rare", "normal", "off"
-    }
+    "activity_level": "quiet",
 }
 
 

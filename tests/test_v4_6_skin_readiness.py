@@ -87,7 +87,7 @@ def _create_mock_ai_skin(root_dir: Path) -> Path:
 
 
 def test_version_and_multi_skin_readiness():
-    assert __version__ == "4.6.0", f"Expected __version__ == '4.6.0', got {__version__!r}"
+    assert __version__ == "5.0.0", f"Expected __version__ == '5.0.0', got {__version__!r}"
     app = QApplication.instance() or QApplication(sys.argv)
 
     with tempfile.TemporaryDirectory() as tmp:

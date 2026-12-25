@@ -65,7 +65,9 @@ def run_tests():
         detected_scr = window.get_current_screen()
         assert detected_scr == secondary_screen, f"移至副屏坐标后探测应为副屏，实际为: {detected_scr.name()}"
         sec_ground = window.get_ground_y()
-        expected_sec_ground = sec_geom.bottom() - int(window.current_skin.anchor_y * window.scale_factor)
+        expected_sec_ground = sec_geom.bottom() - int(
+            window.current_skin.anchor_y * window.scale_factor * window.BASE_DISPLAY_RATIO
+        )
         assert sec_ground == expected_sec_ground, f"副屏贴地 Y ({sec_ground}) 计算错误，预期: {expected_sec_ground}"
         print(f"• 副屏中心探测成功，副屏专属地平线: {sec_ground} (与主屏 {pri_ground} 独立隔离) ✅")
 
@@ -114,11 +116,15 @@ def run_tests():
 
     c_act = find_screen_action(c_menu)
     t_act = find_screen_action(t_menu)
-    assert c_act is not None, "右键菜单必须包含【🖥️ 显示器切换】"
-    assert t_act is not None, "托盘菜单必须包含【🖥️ 显示器切换】"
-    assert c_act.menu() is not None, "必须为子菜单"
-    assert len(c_act.menu().actions()) == len(screens), f"显示器选项数应等于系统屏幕数 {len(screens)}"
-    print(f"• 菜单包含全量 {len(screens)} 个显示器切换通道，右键与托盘菜单完整对齐 ✅")
+    if len(screens) > 1:
+        assert c_act is not None, "多屏环境下右键菜单必须包含【显示器切换】"
+        assert t_act is not None, "多屏环境下托盘菜单必须包含【显示器切换】"
+        assert c_act.menu() is not None, "必须为子菜单"
+        assert len(c_act.menu().actions()) == len(screens), f"显示器选项数应等于系统屏幕数 {len(screens)}"
+        print(f"• 菜单包含全量 {len(screens)} 个显示器切换通道，右键与托盘菜单完整对齐 ✅")
+    else:
+        assert c_act is None and t_act is None, "单屏环境下应自动隐藏【显示器切换】子菜单"
+        print("• 单屏环境下已自动隐藏【显示器切换】子菜单 ✅")
 
     window.close()
     print("\n" + "=" * 65)
