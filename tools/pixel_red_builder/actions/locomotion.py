@@ -96,9 +96,10 @@ def generate_walk_frames() -> List[Image.Image]:
         phase = 2.0 * math.pi * t
         stride_mag = abs(math.sin(phase))
 
-        # 双拍重心柔和起伏：迈步跨出时微抬，落地支撑时微沉
-        body_dy = -0.35 * stride_mag
-        breath_y = 0.65 * math.cos(2.0 * phase)
+        # 双拍重心柔和起伏：passing（单腿支撑跨过，cos(2*phase)=-1）微抬，
+        # contact（双脚落地承重，cos(2*phase)=+1）微沉；支撑脚在 rig 中严格锁死地面
+        body_dy = 0.65 * math.cos(2.0 * phase)
+        breath_y = 0.35 * math.cos(2.0 * phase - 0.45)
 
         # 行进中风衣下摆微扬、狼耳随步频轻颤、狼尾微抬并带惯性滞后摆动
         coat_flare = 1.2 + 0.7 * stride_mag
