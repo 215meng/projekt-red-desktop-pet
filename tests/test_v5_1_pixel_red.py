@@ -61,7 +61,7 @@ EXPECTED_TRANSITIONS = {
 
 
 def test_version_preserved():
-    assert __version__ == "4.6.0", f"Expected __version__ == '4.6.0', got {__version__!r}"
+    assert __version__ == "5.0.0", f"Expected __version__ == '5.0.0', got {__version__!r}"
 
 
 def test_pixel_red_manifest_and_assets():

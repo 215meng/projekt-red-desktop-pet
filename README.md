@@ -1,23 +1,27 @@
-# 红（Projekt Red）桌面宠物 v4.6.0
+# 红（Projekt Red）桌面宠物 v5.0.0
 
-基于 **Python + PySide6 (Qt6)** 构建的轻量级、低内存占用 Windows 桌面宠物（《明日方舟》角色 **红 / Projekt Red**）。采用离线高精 Spine 序列帧预烘焙 + 硬件矩阵零内存分配渲染管线，常驻物理内存约 77 MB，支持原生 32 位 RGBA 抗锯齿透明通道、全套 17 项无缝过渡动作、多显示器独立跨屏支持、极简纯文字菜单及面向 5.X 的可扩展多皮肤 / AI 生图主题皮肤基座。
+基于 **Python + PySide6 (Qt6)** 构建的轻量级、低内存占用 Windows 桌面宠物（《明日方舟》角色 **红 / Projekt Red**）。支持原生 32 位 RGBA 抗锯齿透明通道、像素皮肤最近邻锐利渲染（`pixel_art`）、全套 17 项无缝过渡动作、多显示器独立跨屏支持、深炭黑暗红极简菜单与防裁切毛玻璃气泡。
 
 ---
 
 ## 核心特性
 
-- **17 套精修 Spine 动作（共 875 帧，30 FPS）**：
-  - **基础陪伴**：`idle`（待机呼吸）、`walk`（漫步巡逻，屏幕边缘自动转向）、`sit`（抱尾乖坐）、`sleep`（蜷缩熟睡带呼吸泡）。
-  - **真·双轨道骨骼过渡**：`trans_sit`（站姿转坐）、`trans_sleep`（坐姿转睡）、`fall`（半空飘落）、`land`（触地立定屈膝缓冲）。
-  - **招牌特质动作**：`cuddle_tail`（抱尾蹭脸）、`sharpen_knife`（磨刀拭刃配刀锋寒芒）、`alert_scout`（警惕耸耳环顾）、`yawn_stretch`（掩嘴伸懒腰含泪珠）、`edge_peek`（屏幕边缘探头张望）、`doze_off`（深夜小鸡啄米打瞌睡后平滑回归坐姿）。
-  - **互动反馈与彩蛋**：`drag`（后颈提溜悬空扑腾）、常规点击播放温柔 `headpat`（月牙笑眼 + 双颊红晕）、**2 秒内连续快速点击 >= 5 次**触发 `dizzy`（蚊香眼傲娇防备彩蛋 + 专属气泡）。
-- **面向 5.X 的可扩展皮肤架构（Skin Spec v4.6）**：
-  - **分级契约与优雅降级**：皮肤仅需提供 Tier-1 最小动作集即可运行，缺失的进阶动作会自动回退，方便自制或 AI 生图皮肤渐进式开发；
-  - **AI 皮肤原生态支持**：支持 `source_type`、`theme`、`native_facing`（原生朝左自动镜像）、`6 ~ 60 FPS`、皮肤专属 `context_dialogues`、自定义 `icon.png` 及切肤自动释放纹理缓存；
-  - **通用质量门禁**：内置 `tools/validate_skin.py` 一键检查帧尺寸、零裁切、接地线及零头身分离。
-- **无缝动作衔接与单实例防双开**：结合 Spine 双轨道混合采样与 120ms 余弦 Crossfade 淡入淡出，并内置 `QSharedMemory` 单实例保护。
-- **多显示器独立自适应**：自动感知主/副显示器可用工作区与各自任务栏地平线，支持跨屏拖拽投放与菜单一键切屏。
-- **极简深色面板**：右键上下文菜单与系统托盘菜单统一采用纯文字 Fluent Dark 风格（支持鼠标穿透防误触与 0.35x ~ 2.00x 全比例缩放）。
+- **三肤共存，一键热切换与自动释放纹理缓存**：
+  - **`pixel_red`（默认 · 像素经典版）**：高还原 `60×80` 参数化像素风格（`360×480` 整数倍放大画布），全套 **17 动作 / 304 帧 @ 12 FPS**，开启 `pixel_art` 最近邻锐利渲染，通过 `validate_skin.py` **0 Warning** 质检；
+  - **`spine_red`（Spine 旗舰版）**：离线高精 Spine 双轨道骨骼预烘焙，全套 **17 动作 / 875 帧 @ 30 FPS**，保留平滑抗锯齿渲染与 120ms 余弦 Crossfade；
+  - **`sporty_red`（运动风预览版）**：独立图集驱动的轻量化运动风预览皮肤，配有自定义 `icon.png`。
+- **物理与动画精修**：
+  - 修复自由下落倍速问题，配备动态步态周期、连续屈膝零穿地缓冲（`land` 全帧底边不穿地、末帧精确回落接地线）、行波大狼尾与向上气流飘带细节；
+  - 全套覆盖日常陪伴（`idle`、`walk`、`sit`、`sleep`）、双轨道过渡（`trans_sit`、`trans_sleep`、`fall`、`land`）、招牌特质（`cuddle_tail`、`sharpen_knife`、`alert_scout`、`yawn_stretch`、`edge_peek`、`doze_off`）与互动彩蛋（`drag`、`headpat`、2 秒内连点 >= 5 次触发 `dizzy`）。
+- **默认尺寸重塑与缩放档位**：
+  - 基准显示比例调整为 `BASE_DISPLAY_RATIO = 0.5`，原 50% 现为新 **100%（`1.00x`）默认尺寸 `180×240`**；
+  - 菜单提供 **`0.50x ~ 2.00x`** 全比例缩放档位，自适应任务栏地平线，轻量不遮挡日常办公。
+- **UI 升级与架构精简**：
+  - 右键与系统托盘菜单升级为深炭黑暗红极简面板，配合防裁切毛玻璃台词气泡；
+  - 内置 `QSharedMemory` 单实例防双开守卫；已清理冗余 `tray.py`、`companion_mode`、死代码及 v2/v3 老旧废弃脚本。
+- **可扩展皮肤架构（Skin Spec v4.6）与质检门禁**：
+  - 支持 `source_type`、`theme`、`native_facing`、`pixel_art`、`ground_line_y`、`context_dialogues` 与自定义 `icon.png`；
+  - 内置 `tools/validate_skin.py` 一键检查帧尺寸、零裁切、接地线一致性及头身连通性。
 
 ---
 
@@ -26,8 +30,8 @@
 ```text
 projekt-red-desktop-pet/
 ├── run.py                          # 主启动入口
-├── config.json                     # 用户运行时配置（自动持久化）
-├── pyproject.toml                  # 项目元数据与依赖定义
+├── config.json                     # 用户运行时配置（默认 pixel_red / 1.0x）
+├── pyproject.toml                  # 项目元数据与依赖定义（v5.0.0）
 ├── LICENSE                         # MIT 开源许可证
 ├── CHANGELOG.md                    # 版本演进记录
 ├── README.md                       # 项目说明文档
@@ -35,20 +39,25 @@ projekt-red-desktop-pet/
 ├── 运行(调试控制台).bat             # Windows 调试控制台启动脚本
 ├── src/pet/                        # 核心源码包
 │   ├── app.py                      # 应用主控与单实例托盘管理
+│   ├── config.py                   # 配置读写管理
+│   ├── skin_manager.py             # 皮肤管理兼容入口
 │   ├── window.py                   # 透明悬浮窗、行为状态机与交互驱动
-│   ├── config/                     # 配置读写管理
 │   ├── core/                       # 零分配渲染器、物理动力学、状态迁移调度
-│   ├── dialogue/                   # 角色台词与半透明气泡组件
+│   ├── dialogue/                   # 角色台词与气泡组件
 │   ├── skin/                       # 皮肤图集加载与帧序列惰性缓存
-│   └── ui/                         # 极简纯文字右键/托盘菜单与托盘管理器
+│   └── ui/                         # 深炭黑暗红右键/托盘菜单与毛玻璃气泡
 ├── skins/                          # 生产皮肤资源包
-│   ├── README.md                   # Skin Spec v4.6 皮肤开发契约
-│   └── spine_red/                  # 默认旗舰皮肤（17 套动作 / 875 帧）
+│   ├── README.md                   # Skin Spec 皮肤开发契约
+│   ├── pixel_red/                  # 默认像素经典版（17 动作 / 304 帧 @ 12 FPS）
+│   ├── spine_red/                  # Spine 旗舰版（17 动作 / 875 帧 @ 30 FPS）
+│   └── sporty_red/                 # 运动风预览版
 ├── tools/                          # 资产加工与质检流水线
 │   ├── validate_skin.py            # 通用皮肤包质量门禁命令行工具
-│   └── spine_baker/                # WebGL 无头烘焙器与自制扩展部件流水线
+│   ├── pixel_red_builder/          # 参数化像素皮肤生成管线
+│   ├── spine_baker/                # WebGL 无头烘焙器与自制扩展部件流水线
+│   └── sprite_atlas_builder/       # 图集切帧与预处理工具
 ├── docs/                           # 规划与设计说明文档
-└── tests/                          # 自动化单元测试与解剖学/连续性审计套件
+└── tests/                          # 自动化单元测试与连续性审计套件
 ```
 
 ---
@@ -83,7 +92,7 @@ pip install PySide6 Pillow numpy scipy
 | **2 秒内连续快速左键点击 >= 5 次** | 触发「戳晕防备」彩蛋动作与吐槽气泡 |
 | **左键按住拖拽** | 后颈提溜悬空，小短腿轻蹬并带钟摆惯性倾角 |
 | **半空松开左键** | 物理重力自由落体，触及任务栏顶端时屈膝缓冲站稳 |
-| **鼠标右键点击** | 唤出极简菜单（动作点播、皮肤切换、缩放、节律、切屏、鼠标穿透等） |
+| **鼠标右键点击** | 唤出深炭黑暗红菜单（动作点播、三肤切换、0.50x~2.00x 缩放、节律、切屏、鼠标穿透等） |
 
 > 开启「鼠标穿透」后鼠标事件将直达下层窗口，可通过桌面右下角**系统托盘图标右键菜单**随时关闭穿透或退出程序。
 
@@ -91,17 +100,12 @@ pip install PySide6 Pillow numpy scipy
 
 ## 自动化测试
 
-运行仓库内全部单元测试、性能基准与解剖学连续性审计套件，以及皮肤包质量门禁校验：
+运行皮肤质检门禁与核心回归测试套件：
 
 ```bash
 python tools/validate_skin.py --all
-python tests/test_v4_6_skin_readiness.py
-python tests/test_anatomical_and_transition_quality.py
-python tests/test_fall_land_continuity.py
-python tests/test_phase4_skin_menu.py
+python -m pytest tests/test_v4_6_skin_readiness.py tests/test_v5_1_pixel_red.py tests/test_phase3_physics.py tests/test_multi_screen.py tests/test_fall_land_continuity.py tests/test_v4_clean_architecture.py -v
 ```
-
-测试覆盖全量 875 帧零边界裁切、零头身分离像素连通性、`fall -> land -> idle` 连续性、多显示器适配及 1000 帧渲染耗时基准。
 
 ---
 
