@@ -108,6 +108,7 @@ class PetSkin:
         self.theme: str = "default"
         self.native_facing: str = "right"
         self.ground_line_y: Optional[int] = None
+        self.pixel_art: bool = False
         self.dialogues: List[str] = []
         self.context_dialogues: Dict[str, List[str]] = {}
         self.generation_meta: Dict[str, Any] = {}
@@ -140,6 +141,7 @@ class PetSkin:
                     self.native_facing = facing if facing in ("right", "left") else "right"
                     raw_gl = meta.get("ground_line_y", None)
                     self.ground_line_y = int(raw_gl) if raw_gl is not None else None
+                    self.pixel_art = bool(meta.get("pixel_art", False))
                     self.dialogues = meta.get("dialogues", [])
                     ctx_dlg = meta.get("context_dialogues", {})
                     self.context_dialogues = ctx_dlg if isinstance(ctx_dlg, dict) else {}

@@ -24,7 +24,8 @@ class ZeroAllocRenderer:
         squash_stretch: Optional[Tuple[float, float]] = None,
         anchor_bottom: bool = True,
         rotation_deg: float = 0.0,
-        opacity: float = 1.0
+        opacity: float = 1.0,
+        pixel_art: bool = False
     ):
         """
         绘制单帧切片。
@@ -58,8 +59,8 @@ class ZeroAllocRenderer:
         painter.save()
         if opacity < 1.0:
             painter.setOpacity(max(0.0, min(1.0, opacity)))
-        painter.setRenderHint(QPainter.Antialiasing, True)
-        painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        painter.setRenderHint(QPainter.Antialiasing, not pixel_art)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform, not pixel_art)
 
         # 硬件矩阵变换
         t = QTransform()

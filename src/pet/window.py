@@ -743,6 +743,7 @@ class PetWindow(QWidget):
         squash = self.squash_stretch.update(0.025)
         tilt = self.current_tilt_deg
         render_facing = self._resolve_render_facing_left(self.facing_left)
+        is_pixel = bool(self.current_skin and getattr(self.current_skin, "pixel_art", False))
 
         if (
             self._crossfade_step > 0
@@ -761,7 +762,8 @@ class PetWindow(QWidget):
                 squash_stretch=squash,
                 anchor_bottom=True,
                 rotation_deg=tilt,
-                opacity=alpha_old
+                opacity=alpha_old,
+                pixel_art=is_pixel
             )
             ZeroAllocRenderer.draw_frame(
                 painter,
@@ -772,7 +774,8 @@ class PetWindow(QWidget):
                 squash_stretch=squash,
                 anchor_bottom=True,
                 rotation_deg=tilt,
-                opacity=alpha_new
+                opacity=alpha_new,
+                pixel_art=is_pixel
             )
         else:
             ZeroAllocRenderer.draw_frame(
@@ -783,6 +786,7 @@ class PetWindow(QWidget):
                 facing_left=render_facing,
                 squash_stretch=squash,
                 anchor_bottom=True,
-                rotation_deg=tilt
+                rotation_deg=tilt,
+                pixel_art=is_pixel
             )
 
