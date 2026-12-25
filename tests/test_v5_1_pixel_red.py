@@ -136,10 +136,54 @@ def test_tier1_graceful_degradation():
         win._decide_behavior()
 
 
+def test_default_window_size_ratio():
+    QApplication.instance() or QApplication(sys.argv)
+    mgr = SkinManager(pet_root / "skins")
+    assert PetWindow.BASE_DISPLAY_RATIO == 0.5
+    win = PetWindow(mgr, initial_skin_id="pixel_red", initial_scale=1.0)
+    assert win.current_skin.base_size == (360, 480)
+    assert (win.width(), win.height()) == (180, 240), (
+        f"默认 scale=1.0 时 360x480 皮肤窗口尺寸应为 (180, 240), 实际 {(win.width(), win.height())}"
+    )
+
+
+def test_pixel_red_ground_line_alignment():
+    ground_y = 432
+    frames_root = pet_root / "skins" / "pixel_red" / "frames"
+
+    def _alpha_bottom(png_path: Path) -> int:
+        with Image.open(png_path) as im:
+            bbox = im.convert("RGBA").getchannel("A").getbbox()
+            assert bbox is not None, f"帧为空透明图像: {png_path}"
+            return bbox[3]
+
+    # land 全帧零穿地（bottom <= 432）且末帧精确落回 432
+    land_pngs = sorted((frames_root / "land").glob("frame_*.png"))
+    assert len(land_pngs) > 0
+    land_bottoms = [_alpha_bottom(p) for p in land_pngs]
+    assert all(b <= ground_y for b in land_bottoms), (
+        f"land 存在穿地帧 (bottom > {ground_y}): {land_bottoms}"
+    )
+    assert land_bottoms[-1] == ground_y, (
+        f"land 末帧未落回 ground_line_y={ground_y}: 实际 {land_bottoms[-1]}"
+    )
+
+    # idle / walk / headpat 全帧底边严格 == 432
+    for action_name in ("idle", "walk", "headpat"):
+        pngs = sorted((frames_root / action_name).glob("frame_*.png"))
+        assert len(pngs) > 0
+        bottoms = [_alpha_bottom(p) for p in pngs]
+        assert all(b == ground_y for b in bottoms), (
+            f"{action_name} 存在底边未对齐 {ground_y} 的帧: {bottoms}"
+        )
+
+
 if __name__ == "__main__":
     test_version_preserved()
     test_pixel_red_manifest_and_assets()
     test_validate_skin_cli_pixel_red()
     test_hot_switch_and_cache_cleanup()
     test_tier1_graceful_degradation()
+    test_default_window_size_ratio()
+    test_pixel_red_ground_line_alignment()
     print("\nALL V5.1 PIXEL_RED TESTS PASSED!")
