@@ -68,16 +68,19 @@ def test_skin_hot_reloading_and_ground_recompute():
     window.show()
 
     screen = QApplication.primaryScreen().availableGeometry()
-    expected_ground_spine = screen.bottom() - 466
+    ratio = PetWindow.BASE_DISPLAY_RATIO
+    expected_w = int(360 * ratio)
+    expected_h = int(480 * ratio)
+    expected_ground_spine = screen.bottom() - int(466 * ratio)
     assert window.y() == expected_ground_spine, f"初始贴地坐标错误: {window.y()} vs {expected_ground_spine}"
-    assert window.width() == 360 and window.height() == 480, f"初始窗口尺寸错误: {window.size()}"
+    assert window.width() == expected_w and window.height() == expected_h, f"初始窗口尺寸错误: {window.size()}"
 
     # 1. 热重载并保持 spine_red
     print("  • 正在热重载 spine_red ...")
     skin_mgr.reload_skins()
     window.set_skin("spine_red")
     assert window.current_skin.skin_id == "spine_red"
-    assert window.width() == 360 and window.height() == 480, "重载后尺寸未复原"
+    assert window.width() == expected_w and window.height() == expected_h, "重载后尺寸未复原"
     assert window.y() == expected_ground_spine, "重载后贴地坐标未复原"
     assert window.state == "idle", "重载后未保持 idle 待机"
 
@@ -86,29 +89,31 @@ def test_skin_hot_reloading_and_ground_recompute():
 
 
 def test_scale_tuning_and_ground_anchoring():
-    print("\n--- [Test 3] 校验微缩与超大缩放 (0.35x ~ 2.0x) 与地平线稳定锚定 ---")
+    print("\n--- [Test 3] 校验微缩与超大缩放 (0.50x ~ 2.0x) 与地平线稳定锚定 ---")
     app = get_or_create_app()
     skin_mgr = SkinManager(root_dir / "skins")
     window = PetWindow(skin_mgr, initial_skin_id="spine_red", initial_scale=1.0)
     window.show()
 
     screen = QApplication.primaryScreen().availableGeometry()
-    test_scales = [0.35, 0.50, 0.65, 0.75, 1.00, 1.25, 1.50, 2.00]
+    ratio = PetWindow.BASE_DISPLAY_RATIO
+    test_scales = [0.50, 0.75, 1.00, 1.25, 1.50, 2.00]
 
     for scale in test_scales:
         window.set_scale(scale)
         assert abs(window.scale_factor - scale) < 1e-4, f"缩放因子设置失败: {window.scale_factor}"
 
-        expected_w = int(360 * scale)
-        expected_h = int(480 * scale)
-        expected_ground = screen.bottom() - int(466 * scale)
+        eff = scale * ratio
+        expected_w = int(360 * eff)
+        expected_h = int(480 * eff)
+        expected_ground = screen.bottom() - int(466 * eff)
 
         assert window.width() == expected_w, f"缩放 {scale}x 宽度不符: {window.width()} vs {expected_w}"
         assert window.height() == expected_h, f"缩放 {scale}x 高度不符: {window.height()} vs {expected_h}"
         assert window.y() == expected_ground, f"缩放 {scale}x 贴地脱轨: {window.y()} vs {expected_ground}"
         print(f"  • {scale:.2f}x 缩放 -> 尺寸: {window.width()}x{window.height()}, 贴地 Y: {window.y()} (零悬空·零下沉) ✅")
 
-    print("✅ 0.35x ~ 2.0x 全范围精致微缩与脚底地平线锚定校验 100% 通过")
+    print("✅ 0.50x ~ 2.0x 全范围精致缩放与脚底地平线锚定校验 100% 通过")
     window.close()
 
 

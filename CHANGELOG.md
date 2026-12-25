@@ -16,7 +16,7 @@
   - 修复自由下落倍速 Bug，优化动态步态周期与连续屈膝零穿地缓冲（`land` 全帧 `bottom <= ground_line_y=432` 且末帧精确回落），增加行波大狼尾摆动与向上气流飘带细节。
 - **UI 升级与架构精简重构**：
   - 右键与系统托盘菜单升级为深炭黑暗红配色极简面板；气泡提示升级为防裁切毛玻璃样式；
-  - 清理冗余 `tray.py`、`companion_mode`、死代码以及 v2/v3 老旧废弃脚本、文档与临时预览文件（含 `scratch/`）。
+  - 清理冗余 `tray.py`、`companion_mode`、死代码、重复 `raw_assets/spine_red/`、旧版草稿 `docs/`、一次性调试脚本、v2/v3 老旧废弃脚本与临时预览文件（含 `scratch/`）；升级 `skins/README.md` 与 `README.md` 至 **Skin Spec v5.0**。
 - **三肤共存**：
   - 默认搭载 `pixel_red`（17 动作像素经典版），同时保留 `sporty_red`（运动风预览版）与 `spine_red`（17 动作 Spine 旗舰版），支持热切换与缓存自动释放。
 

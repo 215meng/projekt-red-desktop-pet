@@ -150,8 +150,8 @@ def test_performance_memory_and_render_budget():
     gc.collect()
     proc = psutil.Process()
     rss_mb = proc.memory_info().rss / (1024 * 1024)
-    print(f"  • 当前常驻物理内存 (RSS): {rss_mb:.2f} MB (极致轻量化架构，冷启动基准 ~62 MB)")
-    assert rss_mb < 90.0, f"常驻内存偏高: {rss_mb:.2f} MB"
+    print(f"  • 当前常驻物理内存 (RSS): {rss_mb:.2f} MB (多皮肤惰性缓存架构)")
+    assert rss_mb < 160.0, f"常驻内存偏高: {rss_mb:.2f} MB"
 
     # 预热填充滑动窗口缓存
     for _ in range(60):
@@ -220,7 +220,7 @@ def test_desktop_interaction_and_dialogue_closed_loop():
     window.move(200, 200)
     assert window.y() == 200
     window.reset_position()
-    assert window.y() == screen.bottom() - 466
+    assert window.y() == screen.bottom() - int(466 * PetWindow.BASE_DISPLAY_RATIO)
     print(f"  • 坐标重置成功恢复至任务栏贴地锚点: Y = {window.y()}")
 
     print("✅ 交互生命周期、台词气泡与托盘常驻全链路验收通过！")

@@ -19,7 +19,7 @@
 - **UI 升级与架构精简**：
   - 右键与系统托盘菜单升级为深炭黑暗红极简面板，配合防裁切毛玻璃台词气泡；
   - 内置 `QSharedMemory` 单实例防双开守卫；已清理冗余 `tray.py`、`companion_mode`、死代码及 v2/v3 老旧废弃脚本。
-- **可扩展皮肤架构（Skin Spec v4.6）与质检门禁**：
+- **可扩展皮肤架构（Skin Spec v5.0）与质检门禁**：
   - 支持 `source_type`、`theme`、`native_facing`、`pixel_art`、`ground_line_y`、`context_dialogues` 与自定义 `icon.png`；
   - 内置 `tools/validate_skin.py` 一键检查帧尺寸、零裁切、接地线一致性及头身连通性。
 
@@ -45,18 +45,17 @@ projekt-red-desktop-pet/
 │   ├── core/                       # 零分配渲染器、物理动力学、状态迁移调度
 │   ├── dialogue/                   # 角色台词与气泡组件
 │   ├── skin/                       # 皮肤图集加载与帧序列惰性缓存
-│   └── ui/                         # 深炭黑暗红右键/托盘菜单与毛玻璃气泡
+│   └── ui/                         # 深炭黑暗红右键/托盘菜单
 ├── skins/                          # 生产皮肤资源包
-│   ├── README.md                   # Skin Spec 皮肤开发契约
+│   ├── README.md                   # Skin Spec v5.0 皮肤开发契约
 │   ├── pixel_red/                  # 默认像素经典版（17 动作 / 304 帧 @ 12 FPS）
 │   ├── spine_red/                  # Spine 旗舰版（17 动作 / 875 帧 @ 30 FPS）
 │   └── sporty_red/                 # 运动风预览版
 ├── tools/                          # 资产加工与质检流水线
 │   ├── validate_skin.py            # 通用皮肤包质量门禁命令行工具
 │   ├── pixel_red_builder/          # 参数化像素皮肤生成管线
-│   ├── spine_baker/                # WebGL 无头烘焙器与自制扩展部件流水线
+│   ├── spine_baker/                # WebGL 无头烘焙器与自制扩展部件资产
 │   └── sprite_atlas_builder/       # 图集切帧与预处理工具
-├── docs/                           # 规划与设计说明文档
 └── tests/                          # 自动化单元测试与连续性审计套件
 ```
 
@@ -98,13 +97,19 @@ pip install PySide6 Pillow numpy scipy
 
 ---
 
-## 自动化测试
+## 像素皮肤微调与自动化测试
 
-运行皮肤质检门禁与核心回归测试套件：
+如需微调 `pixel_red` 配色、比例或动作曲线，直接修改 `tools/pixel_red_builder/` 后重新导出即可：
+
+```bash
+python tools/pixel_red_builder/build_pixel_red.py --preview-dir scratch/pixel_red_preview
+```
+
+运行全量皮肤质检门禁与自动化测试套件：
 
 ```bash
 python tools/validate_skin.py --all
-python -m pytest tests/test_v4_6_skin_readiness.py tests/test_v5_1_pixel_red.py tests/test_phase3_physics.py tests/test_multi_screen.py tests/test_fall_land_continuity.py tests/test_v4_clean_architecture.py -v
+python -m pytest tests/ -v
 ```
 
 ---
